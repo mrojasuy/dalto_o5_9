@@ -1,0 +1,187 @@
+/**
+ * Modo Daltónico - estilos.
+ *
+ * - No modifica colores de elementos: aplica un filtro SVG de corrección
+ *   (daltonización, matriz que conserva el blanco y la luminancia) sobre
+ *   la página completa, solo cuando <html> tiene la clase .md-active.
+ * - Todo parametrizado con variables CSS (CNF5) y con prefijo md-.
+ * - Fallback seguro (CNF3): si el JS o el SVG no cargan, no se aplica nada.
+ */
+
+:root {
+  --md-z-index: 2147483000;
+  --md-offset: 16px;
+  --md-safe-space: 72px;
+  --md-radius: 24px;
+  --md-font-size: 13px;
+  --md-bg: #1f2937;
+  --md-fg: #fff;
+  --md-accent: #ffd23f;
+  --md-focus-color: #ffd23f;
+  --md-focus-width: 3px;
+  --md-alert-border-width: 6px;
+  --md-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Filtros (RF3 / RF5) ---------- */
+
+html.md-active.md-mode-protanopia {
+  filter: url('#md-filter-protanopia');
+}
+
+html.md-active.md-mode-deuteranopia {
+  filter: url('#md-filter-deuteranopia');
+}
+
+html.md-active.md-mode-tritanopia {
+  filter: url('#md-filter-tritanopia');
+}
+
+/* Contenedor de definiciones SVG: no ocupa espacio ni tapa contenido. */
+.md-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------- Ayudas visuales (solo con el modo activo) ---------- */
+
+/* Enlaces dentro del contenido: distinguibles sin depender del color. */
+html.md-active .page-content p a,
+html.md-active .page-content td a:not(.btn) {
+  text-decoration: underline;
+}
+
+/* Alertas: marca lateral con el color de su propio texto. */
+html.md-active .alert {
+  border-left: var(--md-alert-border-width) solid currentColor;
+}
+
+/* Etiquetas y badges: contorno para separarlos del fondo. */
+html.md-active .label,
+html.md-active .badge {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+/* Foco muy visible. */
+html.md-active :focus {
+  outline: var(--md-focus-width) solid var(--md-focus-color);
+  outline-offset: 2px;
+}
+
+/* Espacio inferior para que el widget nunca tape contenido final. */
+html.md-ready body {
+  padding-bottom: var(--md-safe-space);
+}
+
+/* ---------- Widget flotante (RF2 / RF4) ---------- */
+
+.md-widget {
+  position: fixed;
+  bottom: var(--md-offset);
+  left: var(--md-offset); /* izquierda: el botón "scroll-up" de ACE está a la derecha */
+  z-index: var(--md-z-index);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - (2 * var(--md-offset)) - 60px);
+  padding: 6px 10px 6px 6px;
+  border-radius: var(--md-radius);
+  background: var(--md-bg);
+  color: var(--md-fg);
+  box-shadow: var(--md-shadow);
+  font-family: inherit;
+  font-size: var(--md-font-size);
+  line-height: 1.3;
+}
+
+.md-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid var(--md-fg);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md-fg);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.md-toggle[aria-pressed='true'] {
+  border-color: var(--md-accent);
+  background: var(--md-accent);
+  color: var(--md-bg);
+}
+
+.md-toggle:focus,
+.md-select:focus {
+  outline: var(--md-focus-width) solid var(--md-focus-color);
+  outline-offset: 2px;
+}
+
+.md-select {
+  height: 30px;
+  max-width: 160px;
+  padding: 2px 6px;
+  border: 1px solid var(--md-fg);
+  border-radius: 4px;
+  background: var(--md-fg);
+  color: var(--md-bg);
+  font-size: var(--md-font-size);
+}
+
+/* Indicador de accesibilidad (RF4). */
+.md-badge {
+  display: none;
+  padding: 2px 8px;
+  border: 1px solid var(--md-accent);
+  border-radius: 10px;
+  color: var(--md-accent);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+html.md-active .md-badge {
+  display: inline-block;
+}
+
+.md-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 480px) {
+  .md-badge {
+    white-space: normal;
+  }
+}
+
+@media print {
+  .md-widget {
+    display: none;
+  }
+
+  html.md-active.md-mode-protanopia,
+  html.md-active.md-mode-deuteranopia,
+  html.md-active.md-mode-tritanopia {
+    filter: none;
+  }
+
+  html.md-ready body {
+    padding-bottom: 0;
+  }
+}
